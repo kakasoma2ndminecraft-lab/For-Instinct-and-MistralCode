@@ -65,7 +65,7 @@ nav{
 
 /* hero */
 .hero{
-  min-height:100svh;
+  min-height:100vh;min-height:100svh;
   display:flex;flex-direction:column;justify-content:center;
   padding:140px 40px 60px;position:relative;
 }
@@ -119,6 +119,31 @@ h1 .jp em,.mega .jp em{font-style:normal;color:var(--orange);}
   animation:drip 1.8s ease-in-out infinite;
 }
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* rotate scrub */
+.rot-wrap{position:relative;height:360vh;background:var(--bg);}
+.rot-sticky{
+  position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+#rotCanvas{
+  width:100%;height:100%;display:block;
+  -webkit-mask-image:radial-gradient(ellipse 78% 72% at 50% 46%,#000 52%,transparent 98%);
+  mask-image:radial-gradient(ellipse 78% 72% at 50% 46%,#000 52%,transparent 98%);
+}
+.rot-title{
+  position:absolute;top:11vh;left:0;right:0;text-align:center;z-index:2;pointer-events:none;
+}
+.rot-title .kicker{
+  font-family:var(--grotesk);font-size:12px;letter-spacing:.42em;
+  color:var(--orange);font-weight:700;margin-bottom:14px;
+}
+.rot-title .ttl{font-family:var(--anton);font-size:clamp(30px,4.6vw,58px);letter-spacing:.04em;}
+.rot-cap{
+  position:absolute;bottom:7vh;left:0;right:0;text-align:center;z-index:2;pointer-events:none;
+  font-family:var(--grotesk);font-size:11px;letter-spacing:.4em;color:var(--muted);
+}
+.rot-cap .deg{color:var(--ink);}
 
 /* marquee */
 .marquee{
@@ -277,6 +302,17 @@ footer{
   </div>
   <div class="scroll-hint">SCROLL</div>
 </header>
+
+<section class="rot-wrap" id="rotate" aria-label="STRIDE BOLT 回転ビュー">
+  <div class="rot-sticky">
+    <canvas id="rotCanvas"></canvas>
+    <div class="rot-title">
+      <p class="kicker">360° VIEW</p>
+      <h2 class="ttl">TAKE A LOOK AROUND.</h2>
+    </div>
+    <p class="rot-cap">SCROLL TO ROTATE <i>—</i> <span class="deg" id="rotDeg">000°</span></p>
+  </div>
+</section>
 
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
@@ -517,6 +553,54 @@ if(matchMedia('(pointer:fine)').matches){
     }
   },{passive:true});
 }
+
+// rotation scrub
+(function(){
+  const wrap=document.getElementById('rotate');
+  const cv=document.getElementById('rotCanvas');
+  const degEl=document.getElementById('rotDeg');
+  if(!wrap||!cv)return;
+  const ctx=cv.getContext('2d');
+  const N=17,frames=new Array(N);
+  let ready=false,cur=-1;
+  for(let i=0;i<N;i++){
+    const im=new Image();
+    im.src='rot-'+String(i+1).padStart(2,'0')+'.jpg';
+    im.onload=()=>{if(i===0)ready=true;draw();};
+    frames[i]=im;
+  }
+  function fit(){
+    const dpr=Math.min(devicePixelRatio||1,2);
+    cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;
+    cur=-1;draw();
+  }
+  function draw(){
+    if(!ready)return;
+    const r=wrap.getBoundingClientRect();
+    const total=wrap.offsetHeight-innerHeight;
+    const p=Math.min(1,Math.max(0,-r.top/total));
+    let idx=Math.round(p*(N-1));
+    // fall forward/back to nearest loaded frame
+    let use=-1;
+    for(let d=0;d<N;d++){
+      const a=idx+d,b=idx-d;
+      if(a<N&&frames[a]&&frames[a].complete&&frames[a].naturalWidth){use=a;break;}
+      if(b>=0&&frames[b]&&frames[b].complete&&frames[b].naturalWidth){use=b;break;}
+    }
+    if(use<0||use===cur)return;
+    cur=use;
+    const im=frames[use],W=cv.width,H=cv.height;
+    const s=Math.min(W/im.naturalWidth,H/im.naturalHeight);
+    const w=im.naturalWidth*s,h=im.naturalHeight*s;
+    ctx.clearRect(0,0,W,H);
+    ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+    if(degEl)degEl.textContent=String(Math.round(p*160)).padStart(3,'0')+'°';
+  }
+  addEventListener('scroll',draw,{passive:true});
+  addEventListener('resize',fit,{passive:true});
+  (function loop(){draw();requestAnimationFrame(loop);})();
+  fit();
+})();
 
 // colorway picker
 const CW={
