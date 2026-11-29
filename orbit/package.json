@@ -1,0 +1,12 @@
+{
+  "name": "orbit",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ORBIT: AI teammates in one workspace (static demo app)",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}
