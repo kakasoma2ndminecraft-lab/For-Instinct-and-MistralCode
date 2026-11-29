@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRIDE — BOLT | その一歩を、稲妻に。</title>
+<meta name="description" content="STRIDE FOOTWEAR デビューモデル「BOLT」。マットな佇まい、稲妻の推進力。">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#131316;
+  --bg2:#1a1a1e;
+  --card:#202024;
+  --ink:#f0ede6;
+  --muted:#8b8b92;
+  --orange:#ff4d1c;
+  --line:rgba(240,237,230,.09);
+  --anton:'Anton',sans-serif;
+  --grotesk:'Space Grotesk','Noto Sans JP',sans-serif;
+  --jp:'Noto Sans JP',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--jp);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--orange);color:var(--bg);}
+img{display:block;max-width:100%;}
+
+/* progress bar */
+#progress{position:fixed;top:0;left:0;height:2px;width:0%;background:var(--orange);z-index:99;}
+
+/* nav */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:90;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 40px;
+  background:rgba(19,19,22,.72);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+.brand img{height:22px;width:auto;}
+.brand span{font-family:var(--anton);font-size:22px;letter-spacing:.22em;padding-top:2px;}
+.nav-links{display:flex;gap:34px;list-style:none;}
+.nav-links a{
+  color:var(--muted);text-decoration:none;font-family:var(--grotesk);
+  font-size:12px;letter-spacing:.24em;font-weight:500;transition:color .3s;
+}
+.nav-links a:hover{color:var(--ink);}
+.cta{
+  font-family:var(--grotesk);font-size:12px;font-weight:700;letter-spacing:.2em;
+  color:var(--bg);background:var(--ink);border:none;border-radius:999px;
+  padding:12px 26px;cursor:pointer;text-decoration:none;
+  transition:background .3s,transform .3s;
+}
+.cta:hover{background:var(--orange);transform:translateY(-1px);}
+
+/* hero */
+.hero{
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:140px 40px 60px;position:relative;
+}
+.eyebrow{
+  font-family:var(--grotesk);font-size:12px;letter-spacing:.42em;
+  color:var(--orange);font-weight:700;margin-bottom:26px;
+}
+h1{
+  font-family:var(--anton);
+  font-size:clamp(56px,9.5vw,148px);
+  line-height:.98;letter-spacing:.01em;font-weight:400;
+}
+h1 .jp{font-family:var(--jp);font-weight:700;font-size:clamp(30px,4.6vw,68px);display:block;margin-top:18px;letter-spacing:.06em;}
+h1 .jp em{font-style:normal;color:var(--orange);}
+.hero-sub{
+  margin-top:28px;max-width:520px;color:var(--muted);
+  font-size:15px;line-height:2;font-weight:400;
+}
+.stage-wrap{margin-top:54px;perspective:1400px;}
+.stage{
+  background:var(--card);border:1px solid var(--line);border-radius:28px;
+  padding:clamp(18px,3.4vw,48px);position:relative;overflow:hidden;
+  transform-style:preserve-3d;
+  transition:transform .18s ease-out;
+  will-change:transform;
+}
+.stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(240,237,230,.05),transparent 60%);
+}
+.stage img.shoe{
+  width:100%;border-radius:14px;
+  animation:floaty 7s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0) }50%{transform:translateY(-14px)}}
+.stage-tag{
+  position:absolute;right:26px;top:22px;z-index:2;
+  font-family:var(--grotesk);font-size:11px;letter-spacing:.34em;color:var(--muted);
+}
+.scroll-hint{
+  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+  font-family:var(--grotesk);font-size:10px;letter-spacing:.4em;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.scroll-hint::after{
+  content:"";width:1px;height:44px;
+  background:linear-gradient(var(--orange),transparent);
+  animation:drip 1.8s ease-in-out infinite;
+}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* marquee */
+.marquee{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  overflow:hidden;white-space:nowrap;padding:22px 0;background:var(--bg2);
+}
+.marquee-track{display:inline-flex;gap:56px;animation:mq 26s linear infinite;will-change:transform;}
+.marquee-track span{
+  font-family:var(--anton);font-size:30px;letter-spacing:.14em;color:var(--ink);
+  display:inline-flex;align-items:center;gap:56px;
+}
+.marquee-track span i{font-style:normal;color:var(--orange);}
+@keyframes mq{to{transform:translateX(-50%);}}
+
+/* sections */
+section{padding:120px 40px;max-width:1240px;margin:0 auto;}
+.sec-head{margin-bottom:70px;}
+.sec-kicker{
+  font-family:var(--grotesk);font-size:12px;letter-spacing:.42em;
+  color:var(--orange);font-weight:700;margin-bottom:18px;
+}
+.sec-title{font-family:var(--anton);font-size:clamp(38px,5.4vw,72px);line-height:1.04;font-weight:400;}
+.sec-title .jp{font-family:var(--jp);font-weight:700;font-size:clamp(17px,2vw,24px);display:block;margin-top:16px;color:var(--muted);letter-spacing:.08em;}
+
+/* tech blocks */
+.tech{display:flex;flex-direction:column;gap:110px;}
+.tech-block{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(30px,5vw,80px);align-items:center;}
+.tech-block:nth-child(even) .tech-img{order:2;}
+.tech-img{
+  border-radius:24px;overflow:hidden;border:1px solid var(--line);
+  aspect-ratio:4/3;background-color:var(--card);
+  background-image:url(shoe-bone.jpg);
+  background-repeat:no-repeat;
+  transition:background-size 1.6s cubic-bezier(.19,1,.22,1);
+}
+.crop-sole{background-position:50% 80%;background-size:290%;}
+.crop-foam{background-position:50% 71%;background-size:300%;}
+.crop-upper{background-position:62% 20%;background-size:280%;}
+.tech-block.in .crop-sole{background-size:270%;}
+.tech-block.in .crop-foam{background-size:280%;}
+.tech-block.in .crop-upper{background-size:260%;}
+.tech-num{
+  font-family:var(--grotesk);font-size:13px;letter-spacing:.34em;
+  color:var(--orange);font-weight:700;margin-bottom:20px;
+}
+.tech-name{font-family:var(--anton);font-size:clamp(30px,3.4vw,46px);letter-spacing:.04em;margin-bottom:8px;font-weight:400;}
+.tech-jp{font-size:15px;font-weight:700;letter-spacing:.12em;margin-bottom:22px;color:var(--ink);}
+.tech-desc{color:var(--muted);font-size:14.5px;line-height:2.1;max-width:420px;}
+
+/* stats */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.stat{padding:64px 20px;text-align:center;border-left:1px solid var(--line);}
+.stat:first-child{border-left:none;}
+.stat .num{font-family:var(--anton);font-size:clamp(44px,6vw,84px);line-height:1;}
+.stat .num i{font-style:normal;color:var(--orange);font-size:.5em;margin-left:4px;}
+.stat .lbl{margin-top:14px;font-family:var(--grotesk);font-size:11px;letter-spacing:.3em;color:var(--muted);}
+
+/* colorways */
+.cw-stage{
+  background:var(--card);border:1px solid var(--line);border-radius:28px;
+  padding:clamp(16px,3vw,44px);position:relative;overflow:hidden;
+}
+.cw-stage img{width:100%;border-radius:14px;transition:opacity .45s ease;}
+.cw-stage img.swap{opacity:0;}
+.cw-name{
+  position:absolute;left:clamp(24px,4vw,52px);top:clamp(22px,3.4vw,46px);
+  font-family:var(--anton);font-size:clamp(26px,3.4vw,44px);letter-spacing:.08em;z-index:2;
+}
+.cw-price{
+  position:absolute;right:clamp(24px,4vw,52px);bottom:clamp(22px,3.4vw,46px);
+  font-family:var(--grotesk);font-size:15px;letter-spacing:.14em;color:var(--ink);z-index:2;
+}
+.cw-price small{color:var(--muted);font-size:11px;}
+.cw-picker{display:flex;gap:16px;margin-top:34px;flex-wrap:wrap;}
+.cw-btn{
+  display:flex;align-items:center;gap:14px;cursor:pointer;
+  background:var(--bg2);border:1px solid var(--line);border-radius:16px;
+  padding:14px 22px;transition:border-color .3s,transform .3s;
+  color:var(--ink);font-family:var(--grotesk);
+}
+.cw-btn:hover{transform:translateY(-2px);}
+.cw-btn.on{border-color:var(--orange);}
+.cw-dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);}
+.cw-btn .nm{font-size:13px;font-weight:700;letter-spacing:.18em;}
+.cw-btn .jp{font-size:11px;color:var(--muted);font-family:var(--jp);display:block;margin-top:3px;letter-spacing:.1em;}
+
+/* footer */
+footer{
+  border-top:1px solid var(--line);padding:90px 40px 46px;
+  text-align:center;overflow:hidden;background:var(--bg2);
+}
+.foot-bolt{width:74px;margin:0 auto 30px;}
+.foot-word{
+  font-family:var(--anton);font-size:clamp(72px,14vw,220px);line-height:1;
+  color:transparent;-webkit-text-stroke:1px rgba(240,237,230,.16);
+  letter-spacing:.06em;user-select:none;
+}
+.foot-note{margin-top:34px;font-family:var(--grotesk);font-size:11px;letter-spacing:.3em;color:var(--muted);}
+.foot-note i{font-style:normal;color:var(--orange);}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .9s ease,transform .9s cubic-bezier(.19,1,.22,1);}
+.rv.in{opacity:1;transform:none;}
+
+@media (max-width:860px){
+  nav{padding:14px 20px;}
+  .nav-links{display:none;}
+  .hero{padding:120px 20px 70px;}
+  section{padding:80px 20px;}
+  .tech-block{grid-template-columns:1fr;gap:26px;}
+  .tech-block:nth-child(even) .tech-img{order:0;}
+  .stats{grid-template-columns:1fr;}
+  .stat{border-left:none;border-top:1px solid var(--line);padding:44px 20px;}
+  .stat:first-child{border-top:none;}
+  .cw-price{position:static;display:block;padding:18px 4px 6px;}
+  .cw-name{position:static;display:block;padding:6px 4px 16px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .stage img.shoe,.marquee-track,.scroll-hint::after{animation:none;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <a class="brand" href="#top"><img src="bolt-orange.png" alt="STRIDE bolt"><span>STRIDE</span></a>
+  <ul class="nav-links">
+    <li><a href="#tech">TECHNOLOGY</a></li>
+    <li><a href="#specs">SPECS</a></li>
+    <li><a href="#color">COLORWAY</a></li>
+  </ul>
+  <a class="cta" href="#color">購入する</a>
+</nav>
+
+<header class="hero" id="top">
+  <p class="eyebrow rv">STRIDE FOOTWEAR — DEBUT MODEL “BOLT”</p>
+  <h1 class="rv">STRIDE 01 BOLT
+    <span class="jp">その一歩を、<em>稲妻</em>に。</span>
+  </h1>
+  <p class="hero-sub rv">
+    マットな佇まい、稲妻の推進力。都市を駆けるすべての歩幅に応える、
+    STRIDEのデビューモデル。飾らない革、沈黙するソール、
+    そしてサイドに走る一本のボルト。
+  </p>
+  <div class="stage-wrap rv">
+    <div class="stage" id="stage">
+      <span class="stage-tag">COLOR: BONE</span>
+      <img class="shoe" src="shoe-bone.jpg" alt="STRIDE BOLT スニーカー">
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>STRIDE <i>⚡</i> BOLT <i>⚡</i> EVERY STEP FORWARD <i>⚡</i> MATTE FINISH <i>⚡</i></span>
+    <span>STRIDE <i>⚡</i> BOLT <i>⚡</i> EVERY STEP FORWARD <i>⚡</i> MATTE FINISH <i>⚡</i></span>
+  </div>
+</div>
+
+<section id="tech">
+  <div class="sec-head rv">
+    <p class="sec-kicker">DECONSTRUCTED</p>
+    <h2 class="sec-title">BUILT, NOT DECORATED.
+      <span class="jp">分解すると、理由が見える。3つの構造。</span>
+    </h2>
+  </div>
+  <div class="tech">
+    <div class="tech-block rv">
+      <div class="tech-img crop-sole" role="img" aria-label="AXIS SOLE"></div>
+      <div>
+        <p class="tech-num">01 / OUTSOLE</p>
+        <h3 class="tech-name">AXIS SOLE</h3>
+        <p class="tech-jp">軸になる、沈黙のソール。</p>
+        <p class="tech-desc">
+          全方向に刻まれたヘリンボーングリップが、濡れた路面でも静かに噛む。
+          耐摩耗ラバーを前足部に厚く配し、毎日の数千歩を数年先まで支える。
+          硬すぎず、柔らかすぎない。歩くための絶対的な軸。
+        </p>
+      </div>
+    </div>
+    <div class="tech-block rv">
+      <div class="tech-img crop-foam" role="img" aria-label="BOLT FOAM"></div>
+      <div>
+        <p class="tech-num">02 / MIDSOLE</p>
+        <h3 class="tech-name">BOLT FOAM</h3>
+        <p class="tech-jp">接地のたび、稲妻が還る。</p>
+        <p class="tech-desc">
+          独自配合の「BOLT FOAM」は、接地エネルギーの71%を次の一歩へ返す。
+          低密度ながらへたりにくく、朝夕の通勤から深夜の帰路まで、
+          最後の一歩まで初速を失わない。
+        </p>
+      </div>
+    </div>
+    <div class="tech-block rv">
+      <div class="tech-img crop-upper" role="img" aria-label="MATTE SKIN"></div>
+      <div>
+        <p class="tech-num">03 / UPPER</p>
+        <h3 class="tech-name">MATTE SKIN</h3>
+        <p class="tech-jp">光らない革が、一番強い。</p>
+        <p class="tech-desc">
+          マットなフルグレインレザーと、毛足の短いスエードのコンビネーション。
+          パネルごとに異なる質感が、光を吸収して陰影だけを残す。
+          サイドのボルトは刺繍ではなく、型押しの上から一色で静かに走る。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="specs" style="padding-top:0;padding-bottom:0;max-width:none;">
+  <div class="stats">
+    <div class="stat rv"><div class="num"><span data-count="268">0</span><i>g</i></div><div class="lbl">WEIGHT / 27.0cm</div></div>
+    <div class="stat rv"><div class="num"><span data-count="71">0</span><i>%</i></div><div class="lbl">ENERGY RETURN</div></div>
+    <div class="stat rv"><div class="num"><span data-count="8">0</span><i>mm</i></div><div class="lbl">HEEL DROP</div></div>
+  </div>
+</section>
+
+<section id="color">
+  <div class="sec-head rv">
+    <p class="sec-kicker">COLORWAY</p>
+    <h2 class="sec-title">THREE FACES.
+      <span class="jp">同じ稲妻、3つの顔。</span>
+    </h2>
+  </div>
+  <div class="cw-stage rv">
+    <h3 class="cw-name" id="cwName">BONE</h3>
+    <img id="cwImg" src="shoe-bone.jpg" alt="STRIDE BOLT カラーバリエーション">
+    <p class="cw-price" id="cwPrice">¥18,700 <small>(税込)</small></p>
+  </div>
+  <div class="cw-picker rv" id="cwPicker">
+    <button class="cw-btn on" data-cw="bone">
+      <span class="cw-dot" style="background:#e8e2d6"></span>
+      <span><span class="nm">BONE</span><span class="jp">オフ白 × チャコールボルト</span></span>
+    </button>
+    <button class="cw-btn" data-cw="graphite">
+      <span class="cw-dot" style="background:#2a2a2e"></span>
+      <span><span class="nm">GRAPHITE</span><span class="jp">墨黒 × オフ白ボルト</span></span>
+    </button>
+    <button class="cw-btn" data-cw="signal">
+      <span class="cw-dot" style="background:#ff4d1c"></span>
+      <span><span class="nm">SIGNAL</span><span class="jp">オフ白 × 蛍光オレンジ</span></span>
+    </button>
+  </div>
+</section>
+
+<footer>
+  <img class="foot-bolt" src="bolt-orange.png" alt="">
+  <div class="foot-word">STRIDE</div>
+  <p class="foot-note">© 2026 STRIDE FOOTWEAR CO. <i>—</i> EVERY STEP FORWARD</p>
+</footer>
+
+<script>
+// scroll progress
+const prog=document.getElementById('progress');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+},{passive:true});
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
+}),{threshold:.18});
+document.querySelectorAll('.rv,.tech-block').forEach(el=>io.observe(el));
+
+// count-up
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,end=+el.dataset.count,t0=performance.now(),dur=1400;
+  (function tick(t){
+    const p=Math.min((t-t0)/dur,1),v=Math.round(end*(1-Math.pow(1-p,4)));
+    el.textContent=v; if(p<1)requestAnimationFrame(tick);
+  })(t0);
+  cio.unobserve(el);
+}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+
+// hero parallax tilt
+const stage=document.getElementById('stage');
+if(matchMedia('(pointer:fine)').matches){
+  addEventListener('mousemove',e=>{
+    const r=stage.getBoundingClientRect();
+    if(r.bottom<0||r.top>innerHeight)return;
+    const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);
+    stage.style.transform=`rotateY(${x*7}deg) rotateX(${-y*5}deg)`;
+  },{passive:true});
+}
+
+// colorway picker
+const CW={
+  bone:{img:'shoe-bone.jpg',name:'BONE'},
+  graphite:{img:'shoe-graphite.jpg',name:'GRAPHITE'},
+  signal:{img:'shoe-signal.jpg',name:'SIGNAL'}
+};
+const cwImg=document.getElementById('cwImg'),cwName=document.getElementById('cwName');
+document.getElementById('cwPicker').addEventListener('click',e=>{
+  const b=e.target.closest('.cw-btn');if(!b)return;
+  document.querySelectorAll('.cw-btn').forEach(x=>x.classList.toggle('on',x===b));
+  const c=CW[b.dataset.cw];
+  cwImg.classList.add('swap');
+  setTimeout(()=>{cwImg.src=c.img;cwName.textContent=c.name;
+    cwImg.onload=()=>cwImg.classList.remove('swap');
+    setTimeout(()=>cwImg.classList.remove('swap'),500);
+  },220);
+});
+</script>
+</body>
+</html>
