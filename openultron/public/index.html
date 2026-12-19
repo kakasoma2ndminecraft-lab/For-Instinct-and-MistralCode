@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Ultron — UI</title>
+<style>
+  :root{
+    --bg:#05070a; --ink:#cfd8de; --dim:#7b8a93; --faint:#4a5a63;
+    --cyan:#3ee6ff; --blue:#2f9bff; --line:rgba(62,230,255,.16);
+    --panel:rgba(7,15,20,.72);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+    font:14px/1.45 "Helvetica Neue",Arial,"Noto Sans JP",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* faint blueprint grid + vignette, like the HUD backdrop */
+  .bg{position:fixed;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(70,140,170,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(70,140,170,.035) 1px,transparent 1px);
+    background-size:72px 72px,72px 72px;
+    background-position:-1px -1px;
+    mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 35%,transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,#000 35%,transparent 100%);
+  }
+  .vig{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(20,70,95,.12),transparent 70%),
+               radial-gradient(ellipse 120% 100% at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%);}
+  .app{position:relative;height:100%;display:grid;
+    grid-template-rows:auto 1fr auto;padding:14px 18px 16px;
+    max-width:1440px;margin:0 auto}
+  /* ---------- header ---------- */
+  header{display:flex;justify-content:space-between;align-items:flex-start}
+  .brand .word{font-weight:700;font-size:19px;letter-spacing:.42em;color:var(--cyan);
+    text-shadow:0 0 18px rgba(62,230,255,.45)}
+  .brand .sub{margin-top:4px;font-size:11px;letter-spacing:.30em;color:#8fa0aa}
+  .brand .src{margin-top:2px;font-size:10.5px;letter-spacing:.06em;color:#5c6c76}
+  .top-right{display:flex;align-items:center;gap:10px}
+  .clock{text-align:right;margin-right:6px}
+  .clock .t{font-size:22px;font-weight:600;letter-spacing:.06em;color:#dbe6ec}
+  .clock .d{font-size:10px;letter-spacing:.22em;color:#8b9aa4;margin-top:2px}
+  .ibtn{width:34px;height:34px;border-radius:9px;border:1px solid rgba(120,150,165,.18);
+    background:rgba(255,255,255,.02);color:#9fb0ba;display:grid;place-items:center;cursor:pointer}
+  .ibtn:hover{border-color:rgba(62,230,255,.45);color:var(--cyan)}
+  .ibtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+  /* ---------- panels ---------- */
+  main{display:grid;grid-template-columns:330px 1fr 330px;gap:18px;min-height:0;padding-top:16px}
+  .panel{position:relative;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px 14px;backdrop-filter:blur(2px)}
+  .panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;
+    border:1.5px solid var(--cyan);opacity:.85;pointer-events:none}
+  .panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+  .panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-radius:0 0 14px 0}
+  .ph{display:flex;align-items:center;justify-content:space-between}
+  .ph h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.30em;color:var(--cyan)}
+  .chev{color:#6f828c;font-size:12px}
+  .left-col{display:flex;flex-direction:column;gap:14px;min-height:0}
+  /* system rows */
+  .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
+  .lab{font-size:10px;letter-spacing:.18em;color:#7b8a93}
+  .val{color:#cfd8de;font-size:12px}
+  .cpu-top{margin-top:12px}
+  .cpu-top .val{font-weight:600;color:#e6eef3}
+  #spark{display:block;width:100%;height:30px;margin-top:4px}
+  .ram{margin-top:8px}
+  .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;width:0%;border-radius:4px;
+    background:linear-gradient(90deg,rgba(47,155,255,.55),rgba(62,230,255,.95));
+    box-shadow:0 0 12px rgba(62,230,255,.45)}
+  .sep{height:1px;background:linear-gradient(90deg,rgba(62,230,255,.18),transparent);margin:12px 0 10px}
+  .kv{display:flex;justify-content:space-between;padding:3.5px 0;font-size:12px}
+  .kv .k{font-size:10px;letter-spacing:.16em;color:#7b8a93}
+  .kv .v{color:#c8d3da}
+  /* now panel */
+  .now .ph{gap:10px;justify-content:flex-start}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 10px rgba(62,230,255,.9);margin:0 8px 0 10px}
+  .now .state{font-size:12.5px;color:#c9d4db}
+  .now .chev{margin-left:auto}
+  .now p{margin:12px 0 0;font-size:13px;color:#93a2ac;padding-left:12px;
+    border-left:1px solid rgba(62,230,255,.22)}
+  /* transcript */
+  .right-col{display:flex;flex-direction:column;gap:14px}
+  .tr p{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:#b9c6ce}
+  .tr .line{display:flex;gap:8px;margin-top:9px;font-size:13px;color:#cfe0e8}
+  .tr .who{color:var(--cyan);font-size:10px;letter-spacing:.16em;padding-top:3px}
+  /* ---------- stage ---------- */
+  .stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+  .orbwrap{position:relative;width:min(560px,52vh);aspect-ratio:1;display:grid;place-items:center}
+  #rings,#orb{position:absolute;inset:0;width:100%;height:100%}
+  .statusline{display:flex;align-items:center;gap:9px;margin-top:6px}
+  .statusline .dot{width:8px;height:8px;margin:0}
+  .statusline span{font-size:12px;letter-spacing:.30em;color:var(--cyan)}
+  .modes{display:flex;gap:12px;margin-top:14px}
+  .mode{display:flex;align-items:center;gap:9px;padding:9px 22px;border-radius:22px;
+    border:1px solid rgba(62,230,255,.35);background:rgba(10,26,34,.55);color:#dff2f8;
+    font-size:12px;letter-spacing:.16em;cursor:pointer}
+  .mode:hover{border-color:rgba(62,230,255,.8);box-shadow:0 0 18px rgba(62,230,255,.18)}
+  .mode[aria-pressed="true"]{background:rgba(62,230,255,.14);border-color:var(--cyan);
+    box-shadow:0 0 22px rgba(62,230,255,.28)}
+  .mode svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
+  /* ---------- footer ---------- */
+  footer{display:flex;justify-content:center;padding-top:10px}
+  .cmd{display:flex;align-items:center;gap:12px;width:min(720px,92%);height:54px;
+    border-radius:16px;border:1px solid rgba(120,150,165,.18);background:rgba(255,255,255,.015);
+    padding:0 10px 0 12px}
+  .cmd input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#d7e3ea;font-size:14px}
+  .cmd input::placeholder{color:#7b8a93}
+  .cmd select{flex:0 1 176px;min-width:124px;height:34px;padding:0 8px;border-radius:9px;
+    border:1px solid rgba(62,230,255,.35);background:rgba(10,26,34,.55);color:#dff2f8;
+    font:11px/1.45 "Helvetica Neue",Arial,"Noto Sans JP",sans-serif;letter-spacing:.06em;
+    outline:0;cursor:pointer}
+  .cmd select:focus{border-color:var(--cyan);box-shadow:0 0 18px rgba(62,230,255,.18)}
+  .cmd select option{background:var(--bg);color:var(--ink)}
+  .mbtn,.sbtn{width:34px;height:34px;border-radius:9px;border:1px solid rgba(120,150,165,.18);
+    background:transparent;color:#8fa0aa;display:grid;place-items:center;cursor:pointer}
+  .mbtn:hover,.sbtn:hover{color:var(--cyan);border-color:rgba(62,230,255,.4)}
+  .mbtn svg,.sbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+  @media (max-width:1080px){
+    main{grid-template-columns:280px 1fr 280px}
+    .brand .word{font-size:16px}
+  }
+  @media (max-width:820px){
+    body{overflow:auto}
+    .app{height:auto;min-height:100%;grid-template-rows:auto auto auto}
+    main{display:flex;flex-direction:column;gap:14px}
+    .left-col{order:1}
+    .stage{order:2;min-height:440px;padding:10px 0}
+    .right-col{order:3}
+    .orbwrap{width:min(360px,78vw)}
+    footer{padding:14px 0 6px}
+  }
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="vig"></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="word">U · L · T · R · O · N</div>
+      <div class="sub">NEURAL INTERFACE · <span id="online">CONNECTING</span></div>
+      <div class="src">Open Ultron · github.com/codeWithNithish01/OpenUltron</div>
+    </div>
+    <div class="top-right">
+      <div class="clock">
+        <div class="t" id="clock">12:16 PM</div>
+        <div class="d" id="date">SAT, DEC 19</div>
+      </div>
+      <button class="ibtn" title="Vision" id="eye">
+        <svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+      </button>
+      <button class="ibtn" title="Reset" id="reset">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></svg>
+      </button>
+      <button class="ibtn" title="Settings" id="gear">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+      <button class="ibtn" title="Close" id="close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="left-col">
+      <div class="panel sys">
+        <div class="ph"><h2>SYSTEM</h2><span class="chev">⌄</span></div>
+        <div class="row cpu-top"><span class="lab">CPU</span><span class="val" id="cpuval">measuring…</span></div>
+        <canvas id="spark" width="600" height="60"></canvas>
+        <div class="row ram"><span class="lab">RAM</span><span class="val" id="ramval">measuring…</span></div>
+        <div class="bar"><i id="rambar"></i></div>
+        <div class="sep"></div>
+        <div class="kv"><span class="k">MODEL</span><span class="v" id="modelval">No reply yet</span></div>
+        <div class="kv"><span class="k">SPEED</span><span class="v" id="speed">Not measured</span></div>
+        <div class="kv"><span class="k">EARS</span><span class="v" id="earsval">Browser · detecting…</span></div>
+        <div class="kv"><span class="k">VOICE</span><span class="v" id="voiceval">Not configured</span></div>
+        <div class="kv"><span class="k">UPTIME</span><span class="v" id="uptime">measuring…</span></div>
+      </div>
+      <div class="panel now">
+        <div class="ph"><h2>NOW</h2><span class="dot"></span><span class="state" id="nowstate">Standby</span><span class="chev">⌄</span></div>
+        <p id="nowtext">Nothing yet. Ask me to do something.</p>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="orbwrap">
+        <svg id="rings" viewBox="0 0 600 600" aria-hidden="true"></svg>
+        <canvas id="orb" width="600" height="600" aria-hidden="true"></canvas>
+      </div>
+      <div class="statusline"><span class="dot" id="statusdot"></span><span id="status">STANDBY</span></div>
+      <div class="modes">
+        <button class="mode" id="vision" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          VISION MODE
+        </button>
+        <button class="mode" id="pilot" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>
+          PILOT MODE
+        </button>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="panel tr">
+        <div class="ph"><h2>TRANSCRIPT</h2><span class="chev">⌄</span></div>
+        <div id="lines">
+          <p id="trhint">Press Space or tap the core, then speak.<br>You can also type below.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="cmd">
+      <button class="mbtn" id="mic" title="Microphone">
+        <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M4 4l16 16" stroke-width="1.4"/></svg>
+      </button>
+      <input id="cmd" placeholder="Type a command..." autocomplete="off" spellcheck="false">
+      <select id="model-selector" name="model" aria-label="Response model" title="Response model">
+        <option value="mistral-5-0-nano" selected>Mistral 5 Nano</option>
+        <option value="mistral-large-4" disabled>Mistral Large 4 — plan upgrade required</option>
+        <option value="mistral-5-flash" disabled>Mistral 5 Flash — plan upgrade required</option>
+        <option value="deepseek-v4-1-flash" disabled>DeepSeek V4.1 Flash — plan upgrade required</option>
+        <option value="glm-5-3" disabled>GLM-5.3 — plan upgrade required</option>
+      </select>
+      <button class="sbtn" id="send" title="Send">
+        <svg viewBox="0 0 24 24"><path d="M4 12l16-7-6 16-3-6-7-3z"/></svg>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ---------------------------------------------------------------- clock
+const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const clockEl = document.getElementById('clock'), dateEl = document.getElementById('date');
+function tickClock(){
+  const d = new Date();
+  let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  clockEl.textContent = `${h}:${String(d.getMinutes()).padStart(2,'0')} ${ap}`;
+  dateEl.textContent = `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+tickClock(); setInterval(tickClock, 1000);
+
+const spark = document.getElementById('spark'), sctx = spark.getContext('2d');
+const cpuEl = document.getElementById('cpuval');
+const ramEl = document.getElementById('ramval');
+const ramBar = document.getElementById('rambar');
+const modelEl = document.getElementById('modelval');
+const speedEl = document.getElementById('speed');
+const upEl = document.getElementById('uptime');
+const onlineEl = document.getElementById('online');
+const earsEl = document.getElementById('earsval');
+earsEl.textContent = `Browser · ${navigator.language || 'unknown'}`;
+let series = [];
+let refreshInFlight = false;
+
+function formatBytes(bytes){
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let value = bytes, unit = 0;
+  while (value >= 1024 && unit < units.length - 1){
+    value /= 1024;
+    unit += 1;
+  }
+  const digits = unit === 0 ? 0 : value >= 100 ? 0 : value >= 10 ? 1 : 2;
+  return `${value.toFixed(digits)} ${units[unit]}`;
+}
+function formatUptime(seconds){
+  if (!Number.isFinite(seconds)) return 'measuring…';
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hours) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  return `${Math.floor(total / 60)}m ${String(secs).padStart(2, '0')}s`;
+}
+function drawSpark(){
+  const w = spark.width, h = spark.height;
+  sctx.clearRect(0, 0, w, h);
+  if (series.length < 2) return;
+  sctx.lineWidth = 2.4; sctx.strokeStyle = 'rgba(62,230,255,.95)';
+  sctx.shadowColor = 'rgba(62,230,255,.85)'; sctx.shadowBlur = 10;
+  sctx.beginPath();
+  series.forEach((v, i) => {
+    const x = (i / (series.length - 1)) * w;
+    const y = h - (v / 100) * (h - 6) - 3;
+    i ? sctx.lineTo(x, y) : sctx.moveTo(x, y);
+  });
+  sctx.stroke();
+  sctx.shadowBlur = 0;
+  sctx.beginPath();
+  sctx.moveTo(0, h);
+  series.forEach((v, i) => {
+    const x = (i / (series.length - 1)) * w;
+    const y = h - (v / 100) * (h - 6) - 3;
+    sctx.lineTo(x, y);
+  });
+  sctx.lineTo(w, h);
+  sctx.closePath();
+  const grad = sctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, 'rgba(62,230,255,.16)');
+  grad.addColorStop(1, 'rgba(62,230,255,0)');
+  sctx.fillStyle = grad;
+  sctx.fill();
+}
+async function refreshSystem(){
+  if (refreshInFlight) return;
+  refreshInFlight = true;
+  try {
+    const response = await fetch('/api/system', {cache: 'no-store'});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const stats = await response.json();
+    const load = stats.cpu && stats.cpu.loadPercent;
+    if (Number.isFinite(load)){
+      cpuEl.textContent = `${Math.round(load)}%`;
+      series.push(load);
+      if (series.length > 70) series.shift();
+    } else {
+      cpuEl.textContent = 'measuring…';
+    }
+    const ram = stats.ram;
+    if (ram && Number.isFinite(ram.usedBytes) && Number.isFinite(ram.totalBytes)){
+      ramEl.textContent = `${formatBytes(ram.usedBytes)} / ${formatBytes(ram.totalBytes)}`;
+      const percent = Number.isFinite(ram.usedPercent)
+        ? ram.usedPercent
+        : ram.totalBytes > 0 ? (ram.usedBytes / ram.totalBytes) * 100 : 0;
+      ramBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+    } else {
+      ramEl.textContent = 'unavailable';
+      ramBar.style.width = '0%';
+    }
+    modelEl.textContent = stats.model || 'No reply yet';
+    upEl.textContent = formatUptime(stats.uptimeSeconds);
+    onlineEl.textContent = 'ONLINE';
+    drawSpark();
+  } catch {
+    onlineEl.textContent = 'OFFLINE';
+    cpuEl.textContent = 'unavailable';
+    ramEl.textContent = 'unavailable';
+    ramBar.style.width = '0%';
+    upEl.textContent = 'unavailable';
+  } finally {
+    refreshInFlight = false;
+  }
+}
+refreshSystem();
+setInterval(refreshSystem, 2000);
+drawSpark();
+
+// ---------------------------------------------------------------- rings
+const rings = document.getElementById('rings');
+const NS = 'http://www.w3.org/2000/svg';
+function el(name, attrs){
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+const g = el('g', {});
+const R = 268;
+for (const [r, op, w] of [[R, .18, 1], [R-26, .10, 1], [R-58, .07, 1], [R+18, .07, 1]]){
+  g.appendChild(el('circle', {cx:300, cy:300, r, fill:'none', stroke:`rgba(62,230,255,${op})`, 'stroke-width':w}));
+}
+// tick marks: fine all round, longer every 15 degrees
+for (let a = 0; a < 360; a += 3){
+  const long = a % 15 === 0;
+  const rad = a * Math.PI / 180;
+  const r1 = R - 6, r2 = R + (long ? 14 : 6);
+  g.appendChild(el('line', {
+    x1: 300 + Math.cos(rad) * r1, y1: 300 + Math.sin(rad) * r1,
+    x2: 300 + Math.cos(rad) * r2, y2: 300 + Math.sin(rad) * r2,
+    stroke: `rgba(62,230,255,${long ? .30 : .13})`, 'stroke-width': long ? 1.4 : 1
+  }));
+}
+// four thicker markers
+for (const a of [0, 90, 180, 270]){
+  const rad = a * Math.PI / 180;
+  g.appendChild(el('line', {
+    x1: 300 + Math.cos(rad) * (R - 14), y1: 300 + Math.sin(rad) * (R - 14),
+    x2: 300 + Math.cos(rad) * (R + 22), y2: 300 + Math.sin(rad) * (R + 22),
+    stroke: 'rgba(62,230,255,.45)', 'stroke-width': 3
+  }));
+}
+// two sweeping arcs
+const arc1 = el('path', {fill:'none', stroke:'rgba(62,230,255,.22)', 'stroke-width':1.6});
+const arc2 = el('path', {fill:'none', stroke:'rgba(47,155,255,.18)', 'stroke-width':1.2});
+g.appendChild(arc1); g.appendChild(arc2);
+rings.appendChild(g);
+function arcPath(r, from, to){
+  const a1 = from * Math.PI / 180, a2 = to * Math.PI / 180;
+  const x1 = 300 + Math.cos(a1) * r, y1 = 300 + Math.sin(a1) * r;
+  const x2 = 300 + Math.cos(a2) * r, y2 = 300 + Math.sin(a2) * r;
+  const large = (to - from) % 360 > 180 ? 1 : 0;
+  return `M${x1} ${y1}A${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+}
+setInterval(() => {
+  const t = Date.now() / 1000;
+  arc1.setAttribute('d', arcPath(R - 26, t * 22 % 360, t * 22 % 360 + 96));
+  arc2.setAttribute('d', arcPath(R - 58, -t * 15 % 360, -t * 15 % 360 + 150));
+}, 60);
+
+// ---------------------------------------------------------------- orb
+// a plexus of curved filaments over a sphere, plus a hot core
+// ---------------------------------------------------------------- orb
+// Frozen approved orb (JARVIS): ui/orb-morph.js, sha256 341fce55…711329.
+// Inlined verbatim; the only change is dropping the module `export`.
+// White point cloud on black whose silhouette keeps changing shape.
+// The surface is a unit sphere deformed by a slowly tumbling low-order field:
+// the outline swells, leans and settles instead of staying round, while the
+// near surface still carries the fast local ripples. Amplitude comes from real
+// audio; the working preview adds one quick broad stroke per cycle.
+// Both ui/orb.html and ui/orb-renderer.js embed this file verbatim between
+// their orb-core markers (scripts/build_orb.py), so there is one source.
+function createOrb(canvas, opts){
+  const o = Object.assign({count: 15000, radiusRatio: 0.34, clear: "fill", dprCap: 2}, opts || {});
+  const g2 = canvas.getContext("2d");
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, o.dprCap);
+
+  function resize(){
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+    g2.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // points evenly spread on a sphere (Fibonacci), no random jitter: the spacing
+  // on screen stays even and the surface reads as one piece
+  const N = o.count;
+  const pts = [];
+  // Fixed offsets give each point a slight variation without per-frame jitter.
+  let seed = 0x36e5f83b;
+  function noise(){
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  for (let i = 0; i < N; i++){
+    const y = 1 - (i / (N - 1)) * 2;
+    const rr = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = i * 2.399963229728653;
+    const x = Math.cos(th) * rr, z = Math.sin(th) * rr;
+    const angle = noise() * 2 * Math.PI;
+    const u = Math.cos(angle), v = Math.sin(angle);
+    // Tangent motion keeps each speck near its own point on the surface.
+    const tx = -Math.sin(th)*u + y*Math.cos(th)*v;
+    const ty = -rr*v;
+    const tz = Math.cos(th)*u + y*Math.sin(th)*v;
+    pts.push({x,y,z,tx,ty,tz,
+      driftPhase: noise()*2*Math.PI,
+      speed: 11 + noise()*10, drift: 0.55 + 0.45*noise(),
+      a: 10.0*x + 5.8*y - 2.5*z, b: 8.1*y + 6.8*z - 3.8*x,
+      c: 9.4*z + 4.2*x + 5.2*y,
+      base: 1 - 0.088 * Math.exp(-9 * ((x+0.63)**2 + (y+0.67)**2 + (z-0.2)**2))
+              + 0.027 * (y*z - x*y + x*z)});
+  }
+
+  const opacity = Array.from({length:101}, (_,i) => `rgba(255,255,255,${i/100})`);
+
+  // a fixed light from the upper left, in world space, so the highlight stays
+  // put while the surface turns under it
+  const LX = -0.42, LY = -0.52, LZ = 0.74;
+
+  const state = {amp:0, ampSmooth:0, work:0, workTarget:0, workCycle:0,
+                 t:0, morphT:0, big:0, fine:0, shape:1, spin:0};
+
+  let pastFrame = 0, workWasOn = false;
+  function draw(now, amp, workTarget){
+    const dt = Math.min(.05, ((now - (pastFrame || now))/1000) || 1/60);
+    pastFrame = now;
+    state.t += dt;
+    const t = state.t;
+    state.amp = amp || 0;
+    state.ampSmooth += (state.amp - state.ampSmooth) * (1 - Math.exp(-dt * (state.amp > state.ampSmooth ? 54 : 33)));
+    const ampSmooth = state.ampSmooth;
+    state.workTarget = workTarget ? 1 : 0;
+    state.work += (state.workTarget - state.work) * (1 - Math.exp(-dt * 16));
+    const work = state.work;
+    if (state.workTarget && !workWasOn) state.workCycle = 0;
+    else if (state.workTarget) state.workCycle = (state.workCycle + dt) % 1.48;
+    workWasOn = !!state.workTarget;
+    // Working rhythm: one broad, quick stroke, followed by small surface motion.
+    // The turn between the two is eased; speech never uses this rhythm.
+    const phase = state.workCycle / 1.48;
+    const large = phase < .40 ? Math.sin(Math.PI * phase / .40) ** 1.4 : 0;
+    const bigWork = work * large;
+    const fineWork = work * (1 - .64 * large);
+    state.big = bigWork; state.fine = fineWork;
+    // The shape itself runs on its own clock: speech hurries it a little, the
+    // broad working stroke hurries it a lot, and the quiet half of the working
+    // cycle nearly holds the body still so the contrast is visible.
+    state.morphT += dt * (1 + 0.70 * ampSmooth + 2.1 * bigWork) * (1 - 0.78 * fineWork);
+    const mt = state.morphT;
+    state.spin += dt * (0.030 + ampSmooth * 0.055 + work * 0.1);
+    const spin = state.spin;
+
+    // slowly tumbling frame for the shape field: the lobes travel over the
+    // surface instead of the whole body merely pulsing
+    const ay = 0.052*mt + 0.55*Math.sin(0.041*mt + 0.7);
+    const ax = 0.030*mt + 0.45*Math.sin(0.033*mt + 2.1);
+    const az = 0.018*mt + 0.40*Math.sin(0.027*mt + 4.3);
+    const cyA = Math.cos(ay), syA = Math.sin(ay);
+    const cxA = Math.cos(ax), sxA = Math.sin(ax);
+    const czA = Math.cos(az), szA = Math.sin(az);
+    // R = Rz * Ry * Rx
+    const m00 = czA*cyA, m01 = czA*syA*sxA - szA*cxA, m02 = czA*syA*cxA + szA*sxA;
+    const m10 = szA*cyA, m11 = szA*syA*sxA + czA*cxA, m12 = szA*syA*cxA - czA*sxA;
+    const m20 = -syA,     m21 = cyA*sxA,                m22 = cyA*cxA;
+
+    // low-order lobes, each on its own slow rhythm so the outline never repeats
+    // two clocks: the body's proportions sway slowly, the lobes ripple faster
+    const mt2 = mt * 2.2;
+    const c1 = Math.sin(1.12*mt + 0.4), c2 = Math.sin(0.96*mt + 2.6), c3 = Math.sin(1.26*mt + 4.4);
+    const c4 = Math.sin(0.82*mt + 1.5), c5 = Math.sin(1.04*mt + 3.3);
+    const c6 = Math.sin(1.17*mt2 + 5.1), c7 = Math.sin(1.47*mt2 + 0.9);
+    const c8 = Math.sin(1.03*mt2 + 2.2), c9 = Math.sin(1.25*mt2 + 3.9);
+    const c10 = Math.sin(0.95*mt2 + 5.6);
+    const morphAmp = 1 + 0.30*ampSmooth + 0.45*bigWork;
+    state.shape = morphAmp;
+
+    // gentle, slow change of the overall proportions
+    const sx = 1 + 0.055*Math.sin(0.29*mt + 0.2);
+    const sy = 1 + 0.050*Math.sin(0.23*mt + 2.4);
+    const sz = 1 - 0.030*Math.sin(0.19*mt + 4.9);
+
+    // axis of the broad working stroke; it turns slowly, so repeats differ
+    let bx = Math.sin(0.37*mt + 0.6), by = Math.cos(0.29*mt + 1.7), bz = Math.sin(0.23*mt + 3.4);
+    const bl = Math.hypot(bx, by, bz) || 1; bx /= bl; by /= bl; bz /= bl;
+
+    // two travelling bulges: a lump visibly flows around the body instead of
+    // the whole outline only breathing in and out
+    let f1x = Math.cos(0.42*mt2 + 0.2), f1y = 0.35*Math.sin(0.66*mt2 + 1.4), f1z = Math.sin(0.42*mt2 + 0.2);
+    const f1l = Math.hypot(f1x, f1y, f1z) || 1; f1x /= f1l; f1y /= f1l; f1z /= f1l;
+    let f2x = Math.sin(0.31*mt2 + 2.1), f2y = 0.75*Math.cos(0.51*mt2 + 0.8), f2z = Math.cos(0.31*mt2 + 2.1);
+    const f2l = Math.hypot(f2x, f2y, f2z) || 1; f2x /= f2l; f2y /= f2l; f2z /= f2l;
+    let f3x = Math.sin(0.37*mt2 + 4.4), f3y = Math.cos(0.44*mt2 + 2.9), f3z = 0.6*Math.sin(0.29*mt2 + 1.2);
+    const f3l = Math.hypot(f3x, f3y, f3z) || 1; f3x /= f3l; f3y /= f3l; f3z /= f3l;
+
+    const cx = W / 2, cy = H / 2;
+    const R = Math.min(W, H) * o.radiusRatio;   // clear black margin all round
+
+    if (o.clear === "fill"){ g2.fillStyle = "#000"; g2.fillRect(0, 0, W, H); }
+    else g2.clearRect(0, 0, W, H);
+
+    // one broad, soft glow behind the cloud (no dots, no speckle); it breathes
+    // with the body rather than sitting as a fixed circle
+    const haloR = R * (1.42 + 0.10*Math.sin(0.31*mt + 0.9));
+    const halo = g2.createRadialGradient(cx, cy, R * 0.55, cx, cy, haloR);
+    halo.addColorStop(0, "rgba(90,110,130," + (0.05 + ampSmooth * 0.06).toFixed(3) + ")");
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    g2.fillStyle = halo;
+    g2.beginPath(); g2.arc(cx, cy, haloR, 0, 6.2832); g2.fill();
+
+    const axV = -0.11, cyR = Math.cos(spin), syR = Math.sin(spin);
+    const cxR = Math.cos(axV), sxR = Math.sin(axV);
+    const drive = Math.min(1, ampSmooth * 1.48 + 0.33 * fineWork);
+    const offX = 0.028 * R * Math.sin(0.21*mt + 1.1);
+    const offY = 0.024 * R * Math.sin(0.17*mt + 3.7);
+
+    for (let i = 0; i < N; i++){
+      const p = pts[i];
+      // direction in the tumbling shape frame
+      const ux = m00*p.x + m01*p.y + m02*p.z;
+      const uy = m10*p.x + m11*p.y + m12*p.z;
+      const uz = m20*p.x + m21*p.y + m22*p.z;
+      const q2 = ux*ux - uy*uy;
+      const u2 = uz*uz;
+      const l2z = 0.5*(3*u2 - 1);
+      // odd and quartic terms keep the body lopsided, not merely squashed
+      const h3a = 2.6*ux*uy*uz;
+      const h3b = ux*(ux*ux - 3*uy*uy);
+      const h3c = uz*(u2 - 1.5*(ux*ux + uy*uy));
+      const l4a = (35*u2*u2 - 30*u2 + 3)*0.125;
+      const l4b = 1.5*(ux*ux*ux*ux + uy*uy*uy*uy) - 0.9;
+      const p1 = Math.max(0, ux*f1x + uy*f1y + uz*f1z);
+      const p2 = Math.max(0, ux*f2x + uy*f2y + uz*f2z);
+      const p3 = Math.max(0, ux*f3x + uy*f3y + uz*f3z);
+      // two lumps swell and travel; the third leaves a hollow behind them
+      const flow = 0.19*p1*p1*p1 + 0.13*p2*p2*p2*p2 - 0.10*p3*p3*p3;
+      const dev = morphAmp*(0.105*(2*ux*uy)*c1 + 0.092*(2*uy*uz)*c2 + 0.086*(2*uz*ux)*c3
+                          + 0.072*q2*c4 + 0.058*l2z*c5)
+                + morphAmp*(0.052*h3a*c6 + 0.046*h3b*c7 + 0.040*h3c*c8)
+                + morphAmp*(0.034*l4a*c9 + 0.028*l4b*c10)
+                + morphAmp*flow;
+      // soft shoulder: the usual wobble stays gentle, rare aligned lobes stop
+      // short of a spike
+      const shape = 1 + dev - 0.55*dev*dev*dev;
+      // Neighbours travel together in small ripples; multiple directions break
+      // up the large, synchronized wave. Each point has just a trace of drift.
+      const patchA = Math.sin(p.a - 14.5*t), patchB = Math.sin(p.b + 12.2*t);
+      const patchC = Math.sin(p.c - 16.3*t);
+      const dotB = ux*bx + uy*by + uz*bz;
+      const stroke = bigWork * (0.125*(1.5*dotB*dotB - 0.5) + 0.050*dotB);
+      const r = p.base*shape
+        + drive*(0.014*patchA + 0.009*patchB + 0.009*patchC)
+        + stroke;
+      const fine = drive * 0.0025 * p.drift * Math.sin(t*p.speed + p.driftPhase);
+      const sweep = drive * (0.007*patchB + 0.005*patchC);
+      const x = p.x*r*sx + p.tx*fine - p.y*sweep;
+      const y = p.y*r*sy + p.ty*fine + p.x*sweep;
+      const z = p.z*r*sz + p.tz*fine;
+      const qx = x*cyR+z*syR, z1 = -x*syR+z*cyR;
+      const qy = y*cxR-z1*sxR, qz = y*sxR+z1*cxR;
+      if (qz <= 0.02) continue;
+
+      const k = 1 / (1 - qz * 0.18);
+      const sxp = cx + offX + qx * R * k, syp = cy + offY + qy * R * k;
+
+      const len = Math.hypot(qx, qy, qz) || 1;
+      const diff = Math.max(0, (qx * LX + qy * LY + qz * LZ) / len);
+      // a slow shimmer travels over the surface, so the body reads as alive
+      const shimmer = 1 + 0.05*Math.sin(3.1*ux + 2.7*uy - 1.9*uz - 0.9*mt);
+      // a lobe pushed toward the light catches a little more of it; the hollow
+      // beside it falls away, so the shape change reads in the shading too
+      const lobe = 1 + 0.18*dev*(ux*LX + uy*LY + uz*LZ);
+      // a stretched lobe spreads its dots apart; even that out so the body keeps
+      // one brightness instead of showing bald patches
+      const dens = Math.min(1.5, shape*shape);
+      const light = (0.18 + 0.71 * Math.pow(diff, 1.5) + 0.26 * (1 - qz / len)**4) * shimmer * lobe * dens;
+
+      const size = Math.max(1.12, R * 0.0074) * (0.76 + 0.24 * qz) * (1 + ampSmooth * 0.06);
+      const a = Math.min(1, light * (0.90 + 0.10 * qz));
+      g2.fillStyle = opacity[Math.round(a*100)];
+      g2.fillRect(sxp - size / 2, syp - size / 2, size, size);
+    }
+  }
+
+  return {draw, resize, state, count: N};
+}
+
+const orbCanvas = document.getElementById('orb');
+const orb = createOrb(orbCanvas, {clear: 'clear', radiusRatio: 0.31});
+// Idle morph only; speech input leaves the approved orb unchanged.
+function orbFrame(now){
+  orb.draw(now, 0, false);
+  requestAnimationFrame(orbFrame);
+}
+requestAnimationFrame(orbFrame);
+
+// ---------------------------------------------------------------- modes + transcript
+const statusEl = document.getElementById('status');
+const nowState = document.getElementById('nowstate');
+const nowText = document.getElementById('nowtext');
+const vision = document.getElementById('vision'), pilot = document.getElementById('pilot');
+function setMode(mode){
+  vision.setAttribute('aria-pressed', String(mode === 'vision'));
+  pilot.setAttribute('aria-pressed', String(mode === 'pilot'));
+  const label = mode === 'vision' ? 'VISION' : mode === 'pilot' ? 'PILOT' : 'STANDBY';
+  statusEl.textContent = label;
+  nowState.textContent = label.charAt(0) + label.slice(1).toLowerCase();
+  nowText.textContent = mode === 'vision'
+    ? 'Vision mode selected. Screen capture is not active.'
+    : mode === 'pilot'
+      ? 'Pilot mode selected. Pointer control is not active.'
+      : 'Nothing yet. Ask me to do something.';
+}
+vision.onclick = () => setMode(vision.getAttribute('aria-pressed') === 'true' ? 'standby' : 'vision');
+pilot.onclick = () => setMode(pilot.getAttribute('aria-pressed') === 'true' ? 'standby' : 'pilot');
+
+const lines = document.getElementById('lines');
+const hint = document.getElementById('trhint');
+const input = document.getElementById('cmd');
+const modelSelect = document.getElementById('model-selector');
+const transcriptKey = 'openultron.transcript';
+let transcript = [];
+
+function appendLine(who, text){
+  if (hint && hint.parentNode) hint.remove();
+  const row = document.createElement('div');
+  row.className = 'line';
+  const w = document.createElement('span'); w.className = 'who'; w.textContent = who;
+  const t = document.createElement('span'); t.textContent = text;
+  row.append(w, t);
+  lines.appendChild(row);
+  lines.parentNode.scrollTop = lines.parentNode.scrollHeight;
+}
+function storeTranscript(){
+  try {
+    localStorage.setItem(transcriptKey, JSON.stringify(transcript));
+  } catch {}
+}
+function say(who, text){
+  transcript.push({who, text});
+  appendLine(who, text);
+  storeTranscript();
+}
+function restoreTranscript(){
+  let saved = [];
+  try {
+    const value = JSON.parse(localStorage.getItem(transcriptKey) || '[]');
+    if (Array.isArray(value)) saved = value;
+  } catch {}
+  for (const item of saved){
+    if (!item || typeof item.who !== 'string' || typeof item.text !== 'string') continue;
+    transcript.push({who: item.who, text: item.text});
+    appendLine(item.who, item.text);
+  }
+}
+function clearTranscript(){
+  transcript = [];
+  lines.replaceChildren();
+  if (hint) lines.appendChild(hint);
+  try { localStorage.removeItem(transcriptKey); } catch {}
+}
+restoreTranscript();
+async function submit(){
+  const text = input.value.trim();
+  if (!text) return;
+  const model = modelSelect.value;
+  say('YOU', text);
+  input.value = '';
+  const startedAt = performance.now();
+  try {
+    const response = await fetch('/api/command', {
+      method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({text, model})
+    });
+    speedEl.textContent = `${Math.round(performance.now() - startedAt)} ms`;
+    const result = await response.json();
+    if (response.ok && typeof result.reply === 'string' && typeof result.model === 'string') {
+      modelEl.textContent = result.model;
+    }
+    say('ULTRON', response.ok ? result.reply : result.error || 'Request failed');
+  } catch {
+    say('ULTRON', 'Server unavailable');
+  }
+}
+document.getElementById('send').onclick = submit;
+input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+function listen(){
+  if (!SpeechRecognition){
+    say('ULTRON', 'Speech recognition is not supported by this browser.');
+    return;
+  }
+  if (recognition) return;
+  const instance = new SpeechRecognition();
+  recognition = instance;
+  instance.lang = navigator.language || 'en-US';
+  instance.interimResults = false;
+  instance.onstart = () => {
+    setMode('standby');
+    statusEl.textContent = 'LISTENING';
+    nowState.textContent = 'Listening';
+    nowText.textContent = 'Listening…';
+  };
+  instance.onresult = event => {
+    const text = Array.from(event.results).map(result => result[0].transcript).join(' ').trim();
+    if (text){
+      input.value = text;
+      submit();
+    }
+  };
+  instance.onerror = () => say('ULTRON', 'Speech recognition failed or was unavailable.');
+  instance.onend = () => {
+    if (recognition === instance) recognition = null;
+    setMode('standby');
+  };
+  try {
+    instance.start();
+  } catch {
+    recognition = null;
+    say('ULTRON', 'Speech recognition could not start.');
+  }
+}
+document.getElementById('mic').onclick = listen;
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && document.activeElement !== input){
+    e.preventDefault();
+    listen();
+  }
+});
+document.getElementById('close').onclick = () => {
+  document.querySelector('.app').style.opacity = '.25';
+  setTimeout(() => { document.querySelector('.app').style.opacity = ''; }, 220);
+};
+document.getElementById('reset').onclick = clearTranscript;
+</script>
+</body>
+</html>
