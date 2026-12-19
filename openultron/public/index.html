@@ -253,6 +253,7 @@ const cpuEl = document.getElementById('cpuval');
 const ramEl = document.getElementById('ramval');
 const ramBar = document.getElementById('rambar');
 const modelEl = document.getElementById('modelval');
+const speedEl = document.getElementById('speed');
 const upEl = document.getElementById('uptime');
 const onlineEl = document.getElementById('online');
 const earsEl = document.getElementById('earsval');
@@ -664,7 +665,10 @@ const lines = document.getElementById('lines');
 const hint = document.getElementById('trhint');
 const input = document.getElementById('cmd');
 const modelSelect = document.getElementById('model-selector');
-function say(who, text){
+const transcriptKey = 'openultron.transcript';
+let transcript = [];
+
+function appendLine(who, text){
   if (hint && hint.parentNode) hint.remove();
   const row = document.createElement('div');
   row.className = 'line';
@@ -674,18 +678,49 @@ function say(who, text){
   lines.appendChild(row);
   lines.parentNode.scrollTop = lines.parentNode.scrollHeight;
 }
+function storeTranscript(){
+  try {
+    localStorage.setItem(transcriptKey, JSON.stringify(transcript));
+  } catch {}
+}
+function say(who, text){
+  transcript.push({who, text});
+  appendLine(who, text);
+  storeTranscript();
+}
+function restoreTranscript(){
+  let saved = [];
+  try {
+    const value = JSON.parse(localStorage.getItem(transcriptKey) || '[]');
+    if (Array.isArray(value)) saved = value;
+  } catch {}
+  for (const item of saved){
+    if (!item || typeof item.who !== 'string' || typeof item.text !== 'string') continue;
+    transcript.push({who: item.who, text: item.text});
+    appendLine(item.who, item.text);
+  }
+}
+function clearTranscript(){
+  transcript = [];
+  lines.replaceChildren();
+  if (hint) lines.appendChild(hint);
+  try { localStorage.removeItem(transcriptKey); } catch {}
+}
+restoreTranscript();
 async function submit(){
   const text = input.value.trim();
   if (!text) return;
   const model = modelSelect.value;
   say('YOU', text);
   input.value = '';
+  const startedAt = performance.now();
   try {
     const response = await fetch('/api/command', {
       method: 'POST',
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({text, model})
     });
+    speedEl.textContent = `${Math.round(performance.now() - startedAt)} ms`;
     const result = await response.json();
     if (response.ok && typeof result.reply === 'string' && typeof result.model === 'string') {
       modelEl.textContent = result.model;
@@ -745,7 +780,7 @@ document.getElementById('close').onclick = () => {
   document.querySelector('.app').style.opacity = '.25';
   setTimeout(() => { document.querySelector('.app').style.opacity = ''; }, 220);
 };
-document.getElementById('reset').onclick = () => setMode('standby');
+document.getElementById('reset').onclick = clearTranscript;
 </script>
 </body>
 </html>
